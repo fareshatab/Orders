@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Orders.API/Orders.API.csproj" />
+  <Project Path="Orders.Core/Orders.Core.csproj" Id="25466533-1b74-4e03-ae1c-d95f9b26004a" />
+  <Project Path="Orders.Data/Orders.Data.csproj" Id="02d7d376-0d25-4d38-becd-cf7247680359" />
+  <Project Path="Orders.Infrastructure/Orders.Infrastructure.csproj" Id="44d4b970-c6e3-4f08-afcb-c4d93c8e8cf7" />
+</Solution>
