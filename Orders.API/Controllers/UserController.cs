@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Orders.Core.Dtos;
 using Orders.Core.ViewModels;
-using Orders.Infrastructure.Services.Categories;
 using Orders.Infrastructure.Services.Users;
 using System;
 using System.Collections.Generic;
@@ -10,7 +9,6 @@ using System.Threading.Tasks;
 
 namespace Orders.API.Controllers
 {
-
     public class UserController : BaseController
     {
         private readonly IUserService _userService;
@@ -21,39 +19,38 @@ namespace Orders.API.Controllers
         }
 
         [HttpGet]
-        public ActionResult GetAll(string serachkey)
+        public async Task<IActionResult> GetAll(string serachkey)
         {
-            var categories = _userService.GetAll(serachkey);
-            return Ok(GetResponse(categories));
+            var users = await _userService.GetAll(serachkey);
+            return Ok(GetResponse(users));
         }
 
         [HttpGet]
-        public IActionResult Get(string id)
+        public async Task<IActionResult> Get(string id)
         {
-            var category = _userService.Get(id);
-            return Ok(GetResponse(category));
+            var user = await _userService.Get(id);
+            return Ok(GetResponse(user));
         }
 
         [HttpPost]
-        public IActionResult Create([FromBody] CreateUserDto dto)
+        public async Task<IActionResult> Create([FromBody] CreateUserDto dto)
         {
-            var savedId = _userService.Create(dto);
+            var savedId = await _userService.Create(dto);
             return Ok(GetResponse(savedId));
         }
 
         [HttpPut]
-        public IActionResult Update(UpdateUserDto dto)
+        public async Task<IActionResult> Update([FromBody] UpdateUserDto dto)
         {
-            var savedId = _userService.Update(dto);
+            var savedId = await _userService.Update(dto);
             return Ok(GetResponse(savedId));
         }
 
         [HttpDelete]
-        public IActionResult Delete(string id)
+        public async Task<IActionResult> Delete(string id)
         {
-            var deletedId = _userService.Delete(id);
+            var deletedId = await _userService.Delete(id);
             return Ok(GetResponse(deletedId));
         }
-
     }
 }
