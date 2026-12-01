@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Orders.API.Data;
 using Orders.Core.Dtos;
 using Orders.Core.ViewModels;
@@ -27,7 +28,12 @@ namespace Orders.Infrastructure.Services.Users
 
         public async Task<List<UserViewModel>> GetAll(string serachKey)
         {
-            var users = _db.Users.Where(x => x.FullName.Contains(serachKey) || x.PhoneNumber.Contains(serachKey) || string.IsNullOrWhiteSpace(serachKey)).ToList();
+            serachKey ??= string.Empty;
+
+            var users = await _db.Users
+                .Where(x => x.FullName.Contains(serachKey) || x.PhoneNumber.Contains(serachKey))
+                .ToListAsync();
+
             return _mapper.Map<List<UserViewModel>>(users);
         }
 
@@ -35,48 +41,53 @@ namespace Orders.Infrastructure.Services.Users
         {
             var user = _mapper.Map<User>(dto);
             user.UserName = dto.PhoneNumber;
-            await _userManager.CreateAsync(user, dto.Password);
+
+            var result = await _userManager.CreateAsync(user, dto.Password);
+            if (!result.Succeeded)
+            {
+                throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+
             return user.Id;
         }
 
         public async Task<string> Update(UpdateUserDto dto)
         {
-            var user = _db.Users.SingleOrDefault(x => x.Id == dto.Id);
+            var user = await _db.Users.SingleOrDefaultAsync(x => x.Id == dto.Id);
             if (user == null)
             {
-                //throw 
+                throw new Exception("User not found");
             }
+
             var updatedUser = _mapper.Map(dto, user);
             _db.Users.Update(updatedUser);
-            _db.SaveChanges();
+            await _db.SaveChangesAsync();
             return user.Id;
         }
 
         public async Task<string> Delete(string id)
         {
-            var user = _db.Users.SingleOrDefault(x => x.Id == id);
+            var user = await _db.Users.SingleOrDefaultAsync(x => x.Id == id);
             if (user == null)
             {
-                //throw 
+                throw new Exception("User not found");
             }
+
             user.IsDelete = true;
             _db.Users.Update(user);
-            _db.SaveChanges();
+            await _db.SaveChangesAsync();
             return user.Id;
         }
 
         public async Task<UserViewModel> Get(string id)
         {
-            var user = _db.Users.SingleOrDefault(x => x.Id == id);
+            var user = await _db.Users.SingleOrDefaultAsync(x => x.Id == id);
             if (user == null)
             {
-                //throw 
+                throw new Exception("User not found");
             }
+
             return _mapper.Map<UserViewModel>(user);
         }
-
-
-
-
     }
 }

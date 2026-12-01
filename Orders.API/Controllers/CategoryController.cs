@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using Orders.Core.Dtos;
+using Orders.Core.Resources;
 using Orders.Core.ViewModels;
 using Orders.Infrastructure.Services.Categories;
 using System;
@@ -13,18 +15,20 @@ namespace Orders.API.Controllers
     public class CategoryController : BaseController
     {
         private readonly ICategoryService _categoryService;
-
-        public CategoryController(ICategoryService categoryService)
+        private readonly IStringLocalizer<Messages> _localizedMessages;
+        public CategoryController(ICategoryService categoryService, IStringLocalizer<Messages> localizedMessages)
         {
             _categoryService = categoryService;
+            _localizedMessages = localizedMessages;
         }
 
         [HttpGet]
         public ActionResult GetAll(string serachkey)
         {
             var categories = _categoryService.GetAll(serachkey);
-            return Ok(GetResponse(categories));
+            return Ok(GetResponse(categories, _localizedMessages["Welcome"]));
         }
+
 
         [HttpGet]
         public IActionResult Get(int id)
